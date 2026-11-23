@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-61kobb4bfnxbbyDXrK2C0PH3CdvPZZvk0lFIRVGWNDI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O+SEdCE9+tMxZdA4UZvlTpPdxe62+gEeij3r6H0xflA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Comida Consciente</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -655,7 +655,7 @@ body.veil .app,body.veil .dock,body.veil .fade,body.veil #overlay{visibility:hid
 
 <script>
 (function(){
-const VERSION='v0.17';
+const VERSION='v0.17.1';
 /* La clave de guardado y la marca de la copia («app»: 'comida-app') NO cambian con el nombre
    (D17, punto 4): cambiarlas vaciaría los móviles e invalidaría las copias guardadas. */
 const STORE='comida-app-proto-v1';
@@ -2108,6 +2108,7 @@ function openPriv(){
       +'<p>La app <b>no se conecta a ningún sitio</b>: su política de seguridad se lo impide al propio navegador. Tus datos solo salen si tú guardas una copia o exportas.</p>'
       +'<p>«Opinar» abre un <b>formulario de Google</b> en otra pestaña, con la versión de la app, si la usas instalada o en el navegador y el tipo de dispositivo. Nunca nada de lo que apuntas. Lo que escribas allí lo recibe Google.</p>'
       +'<p>GitHub, que aloja la página, y Google, si opinas, <b>ven tu dirección IP</b>, como cualquier web.</p>')
+    +'<p><b>Para borrar una opinión</b>, escribe a inigo.caraballo.apps@gmail.com (o desde «Opinar») con el asunto «Borrar datos de Comida Consciente» y la fecha aproximada. Se borra todo lo que se envió con ella, también de cualquier copia, en un máximo de 30 días. Lo que apuntas en la app lo borras tú con «Borrar todos mis datos». <a href="'+POLITICA_URL+'#borrar-datos" target="_blank" rel="noopener noreferrer">Más detalle</a>.</p>'
     +'<p><a href="'+POLITICA_URL+'" target="_blank" rel="noopener noreferrer">Política de privacidad completa</a></p>'
     +'</div><button type="button" class="btn primary" id="privOk" style="width:100%">Entendido</button></div></div>';
   document.body.style.overflow='hidden';

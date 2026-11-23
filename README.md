@@ -193,6 +193,8 @@ tiene permiso de internet ni copia automática a la nube; «Opinar» abre un for
 datos de lo apuntado (lo que se envía lo recibe Google LLC y se guarda mientras sirva para mejorar la
 app o hasta que se pida borrarlo).
 
+**Para borrar una opinión**, escribe a inigo.caraballo.apps@gmail.com (o desde «Opinar») con el asunto «Borrar datos de Comida Consciente» y la fecha aproximada. Se borra todo lo que se envió con ella, también de cualquier copia, en un máximo de 30 días. Lo que apuntas en la app lo borras tú con «Borrar todos mis datos». Más detalle en [Borrar tus datos](https://comida-consciente.github.io/privacidad.html#borrar-datos).
+
 ## App de Android (`app-android/`)
 
 La misma web empaquetada con [Capacitor](https://capacitorjs.com/), para instalarla como app en
