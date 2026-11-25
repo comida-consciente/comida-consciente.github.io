@@ -1,5 +1,7 @@
 # Comida Consciente — contexto para Claude Code
 
+> Sigue también `AGENTS.md` en la raíz de este repositorio y las reglas globales en `../Vault_Proyectos/AGENTS.md`.
+
 **La documentación canónica vive en el vault**, no aquí:
 `../Vault_Proyectos/Comida_Consciente/`. Empezar por `Comida_Consciente.md`, y para la app
 de registro, por `Diseño/CC-Especificacion-App-Registro.md`.
