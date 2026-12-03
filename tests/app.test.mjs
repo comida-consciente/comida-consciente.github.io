@@ -131,3 +131,86 @@ test('Al bloquear no se quedan en memoria filtros ni índices', () => {
   assert.notEqual(app.pat.filtros.texto, 'ansiedad');
   assert.deepEqual({ ...app.etqUi }, {});
 });
+
+// ---- v0.18 (D25): emociones equilibradas ----
+const NUEVAS = ['Tranquilidad', 'Calma', 'Interés', 'Satisfacción', 'Paz'];
+const ORDEN = ['Felicidad', 'Tristeza', 'Tranquilidad', 'Ansiedad', 'Calma', 'Rabia', 'Interés', 'Aburrimiento',
+  'Satisfacción', 'Frustración', 'Paz', 'Culpa', 'Ninguna', 'Otra'];
+const valoresDe = html => [...html.matchAll(/data-v="([^"]*)"/g)].map(m => m[1]);
+
+test('Formulario: las 14 emociones en su orden, antes y después, con «puedes marcar varias»', () => {
+  const { app } = cargarApp();
+  for (const k of ['emoAntes', 'emoDespues']) {
+    const html = app.emoCampo(k, [], '');
+    assert.deepEqual(valoresDe(html), ORDEN);
+    assert.match(html, /puedes marcar varias/);
+    assert.match(html, new RegExp('aria-describedby="as-' + k + '"'));
+    assert.match(html, new RegExp('id="as-' + k + '"'));
+  }
+  assert.ok(!app.EMO_FORM.includes('Miedo'));
+  assert.ok(app.EMO_VALIDAS.includes('Miedo'));
+});
+
+test('Editar un registro con Miedo: sale marcada antes de «Otra»; sin ella, ya no sale', () => {
+  const { app } = cargarApp();
+  const html = app.emoCampo('emoAntes', ['Miedo'], '');
+  assert.deepEqual(valoresDe(html), ORDEN.slice(0, -1).concat('Miedo', 'Otra'));
+  assert.match(html, /data-v="Miedo" aria-pressed="true"/);
+  // Al desmarcarla y guardar, el registro ya no la tiene: la siguiente vez no aparece.
+  const x = app.sanearIngesta(ingesta('a1', { emoAntes: [] }));
+  assert.deepEqual(valoresDe(app.emoCampo('emoAntes', x.emoAntes, '')), ORDEN);
+});
+
+test('Un registro antiguo con Miedo sobrevive a guardar, recargar, copia e importar', async () => {
+  const guardado = JSON.stringify({ ingestas: { a1: ingesta('a1', { emoAntes: ['Miedo'], emoDespues: ['Miedo', 'Calma'] }) }, dias: {} });
+  const { app, localStorage } = cargarApp({ 'comida-app-proto-v1': guardado });
+  assert.deepEqual([...app.data.ingestas.a1.emoAntes], ['Miedo']);
+  await app.save();
+  const otra = cargarApp({ 'comida-app-proto-v1': localStorage.getItem(app.STORE) }).app;
+  assert.deepEqual([...otra.data.ingestas.a1.emoDespues], ['Miedo', 'Calma']);
+  const copiaJson = JSON.parse(otra.backupJson());
+  assert.equal(copiaJson.version, 4);
+  const nueva = cargarApp().app;
+  nueva.data = vacios();
+  const m = nueva.mergeImport(copiaJson);
+  assert.deepEqual([...m.next.ingestas.a1.emoAntes], ['Miedo']);
+});
+
+test('Las cinco emociones nuevas pasan por la copia (ida y vuelta) y por el CSV', () => {
+  const { app } = cargarApp();
+  app.data = { ...vacios(), ingestas: { a1: app.sanearIngesta(ingesta('a1', { emoAntes: NUEVAS, emoDespues: ['Paz', 'Interés'] })) } };
+  const copiaJson = JSON.parse(app.backupJson());
+  const otra = cargarApp().app;
+  otra.data = vacios();
+  const x = otra.mergeImport(copiaJson).next.ingestas.a1;
+  assert.deepEqual([...x.emoAntes], NUEVAS);
+  assert.deepEqual([...x.emoDespues], ['Paz', 'Interés']);
+  app.exp = { scope: 'lista', ref: '2026-11-10', xs: ['a1'], chips: [] };
+  const csv = app.exportText('tabla');
+  assert.ok(csv.includes(NUEVAS.join(', ')), csv);
+  assert.ok(csv.includes('Paz, Interés'), csv);
+});
+
+test('Copia: version 4 entra; 1, 2, 3 y sin versión siguen entrando; 5 se rechaza con aviso', () => {
+  const { app } = cargarApp();
+  app.data = vacios();
+  for (const v of [1, 2, 3, 4, undefined]) {
+    assert.equal(app.copiaVersionOk({ version: v }), true, String(v));
+    app.parseImport(JSON.stringify({ ...copia([ingesta('a' + v)]), version: v }));
+    assert.ok(app.pendingImport, 'version ' + v);
+  }
+  assert.equal(app.copiaVersionOk({ version: 5 }), false);
+  assert.equal(app.copiaVersionOk({ version: 'tres' }), false);
+  app.parseImport(JSON.stringify({ ...copia([ingesta('b1')]), version: 5 }));
+  assert.equal(app.pendingImport, null);
+  assert.equal(app.COPIA_NUEVA, 'Esta copia es de una versión más nueva de la app. Actualízala para importarla.');
+});
+
+test('Filtros: Miedo solo aparece si algún registro lo tiene, y entonces filtra', () => {
+  const { app } = cargarApp();
+  app.data = { ...vacios(), ingestas: { a1: app.sanearIngesta(ingesta('a1', { emoAntes: ['Calma'] })) } };
+  assert.ok(!app.emoFiltro().includes('Miedo'));
+  assert.ok(app.emoFiltro().includes('Calma'));
+  app.data.ingestas.v1 = app.sanearIngesta(ingesta('v1', { fecha: '2025-01-10', emoDespues: ['Miedo'] }));
+  assert.ok(app.emoFiltro().includes('Miedo'));
+});

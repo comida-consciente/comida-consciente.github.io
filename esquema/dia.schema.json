@@ -81,8 +81,8 @@
       }
     },
     "emocion": {
-      "description": "Literal de la plantilla en papel.",
-      "enum": ["felicidad", "ansiedad", "tristeza", "rabia", "culpa", "miedo", "aburrimiento", "frustracion", "ninguna", "otra"]
+      "description": "Las 9 primeras, literales de la plantilla en papel; tranquilidad, calma, interes, satisfaccion y paz, [ANADIDO] en v0.18 (D25).",
+      "enum": ["felicidad", "ansiedad", "tristeza", "rabia", "culpa", "miedo", "aburrimiento", "frustracion", "ninguna", "tranquilidad", "calma", "interes", "satisfaccion", "paz", "otra"]
     },
     "energia": {
       "description": "Literal de la plantilla en papel.",

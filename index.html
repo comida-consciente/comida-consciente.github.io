@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O+SEdCE9+tMxZdA4UZvlTpPdxe62+gEeij3r6H0xflA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KpNy7WTUH2Lfxnp2ixGFkY3NstegDtZ8i3jM/7I+0uQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Comida Consciente</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -57,13 +57,16 @@
   --bar-shadow:0 12px 30px rgba(31,42,38,.14);
   /* lo que cambia entre temas sin ser un color de la paleta (§7.3) */
   --on-color:#FFFFFF; --seg-on:var(--surface); --heat-ink-3:var(--ink); --heat-ink-4:#FFFFFF;
-  /* v0.8 (D16): botón Registrar, gráficos de Patrones y saciedad. Sin semáforo: los colores
-     de las emociones solo sirven para distinguirlas. */
+  /* v0.8 (D16): botón Registrar, gráficos de Patrones y saciedad. Desde la v0.18 (D26) las
+     emociones van en verdes (agradables) y rojos (desagradables); nada puntúa ni suma. */
   --fab-shadow:0 8px 20px rgba(43,118,73,.4); --pat-barra:#F2B98C;
   --sac-hambre:#C98A1B; --sac-bien:#D9D3C5; --sac-pasado:#4B5BA8;
-  --e-felicidad:#2C8368; --e-ansiedad:#C98A1B; --e-tristeza:#4B5BA8; --e-rabia:#A23B32; --e-culpa:#7A4E8C;
-  --e-miedo:#5E6A64; --e-aburrimiento:#8FA39A; --e-frustracion:#AE5F27; --e-ninguna:#D6E6DE; --e-otra:#D9D3C5;
-  --e-aburr-ink:var(--ink);
+  /* D26 (v0.18): las agradables en verdes y las desagradables en rojos; dentro de cada familia se
+     distinguen por claridad y el nombre va siempre escrito (no depende solo del color). */
+  --e-felicidad:#2B7649; --e-interes:#388354; --e-tranquilidad:#529F6B; --e-paz:#5FA372; --e-calma:#6DB27F; --e-satisfaccion:#8CC49A;
+  --e-rabia:#8E2A24; --e-culpa:#A0302A; --e-tristeza:#B23A32; --e-frustracion:#C2443A; --e-ansiedad:#D97264; --e-aburrimiento:#E39787; --e-miedo:#EBB5AB;
+  --e-ninguna:#D6E6DE; --e-otra:#D9D3C5;
+  --e-claro-ink:var(--ink);
   /* SEG-17: texto sobre el ámbar, oscuro en claro y del fondo en oscuro, para llegar a 4,5:1 */
   --ambar-ink:var(--ink);
   --f-display:"Fraunces", ui-serif, Georgia, serif;
@@ -89,9 +92,10 @@
     --on-color:var(--bg); --seg-on:var(--line-2); --heat-ink-3:var(--bg); --heat-ink-4:var(--accent-ink);
     --fab-shadow:0 8px 20px rgba(0,0,0,.5); --pat-barra:#4A3F5A;
     --sac-hambre:#E8B04A; --sac-bien:#3D4A44; --sac-pasado:#9AA6E8;
-    --e-felicidad:#5CC2A0; --e-ansiedad:#E8B04A; --e-tristeza:#9AA6E8; --e-rabia:#E0786E; --e-culpa:#C2A6E0;
-    --e-miedo:#A9B3AD; --e-aburrimiento:#738880; --e-frustracion:#E3A06E; --e-ninguna:#2F6152; --e-otra:#3D4A44;
-    --e-aburr-ink:var(--bg); --ambar-ink:var(--bg);
+    --e-felicidad:#84B095; --e-interes:#8CB79C; --e-tranquilidad:#9BC7A9; --e-paz:#A2CAAD; --e-calma:#AAD2B5; --e-satisfaccion:#BCDDC4;
+    --e-rabia:#BD8380; --e-culpa:#C88783; --e-tristeza:#D28D88; --e-frustracion:#DC938D; --e-ansiedad:#E9ADA5; --e-aburrimiento:#EFC3B9; --e-miedo:#F3D4CE;
+    --e-ninguna:#2F6152; --e-otra:#3D4A44;
+    --e-claro-ink:var(--bg); --ambar-ink:var(--bg);
   }
 }
 :root[data-theme="dark"]{
@@ -113,9 +117,10 @@
   --on-color:var(--bg); --seg-on:var(--line-2); --heat-ink-3:var(--bg); --heat-ink-4:var(--accent-ink);
   --fab-shadow:0 8px 20px rgba(0,0,0,.5); --pat-barra:#4A3F5A;
   --sac-hambre:#E8B04A; --sac-bien:#3D4A44; --sac-pasado:#9AA6E8;
-  --e-felicidad:#5CC2A0; --e-ansiedad:#E8B04A; --e-tristeza:#9AA6E8; --e-rabia:#E0786E; --e-culpa:#C2A6E0;
-  --e-miedo:#A9B3AD; --e-aburrimiento:#738880; --e-frustracion:#E3A06E; --e-ninguna:#2F6152; --e-otra:#3D4A44;
-  --e-aburr-ink:var(--bg); --ambar-ink:var(--bg);
+  --e-felicidad:#84B095; --e-interes:#8CB79C; --e-tranquilidad:#9BC7A9; --e-paz:#A2CAAD; --e-calma:#AAD2B5; --e-satisfaccion:#BCDDC4;
+  --e-rabia:#BD8380; --e-culpa:#C88783; --e-tristeza:#D28D88; --e-frustracion:#DC938D; --e-ansiedad:#E9ADA5; --e-aburrimiento:#EFC3B9; --e-miedo:#F3D4CE;
+  --e-ninguna:#2F6152; --e-otra:#3D4A44;
+  --e-claro-ink:var(--bg); --ambar-ink:var(--bg);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -459,10 +464,14 @@ details.pcard[open] > summary .chev{transform:rotate(180deg)}
 .t3h{display:flex;align-items:baseline;gap:8px}
 .t3h b{font-size:15px}
 .t3h span{font-size:13px;color:var(--ink-2)}
-.e-felicidad{background:var(--e-felicidad);color:var(--on-color)}.e-ansiedad{background:var(--e-ansiedad);color:var(--ambar-ink)}
-.e-tristeza{background:var(--e-tristeza);color:var(--on-color)}.e-rabia{background:var(--e-rabia);color:var(--on-color)}
-.e-culpa{background:var(--e-culpa);color:var(--on-color)}.e-miedo{background:var(--e-miedo);color:var(--on-color)}
-.e-aburrimiento{background:var(--e-aburrimiento);color:var(--e-aburr-ink)}.e-frustracion{background:var(--e-frustracion);color:var(--on-color)}
+/* Texto sobre cada color: blanco u oscuro según el contraste (≥ 4,5:1 en los dos temas, D26). */
+.e-felicidad{background:var(--e-felicidad);color:var(--on-color)}.e-interes{background:var(--e-interes);color:var(--on-color)}
+.e-tranquilidad{background:var(--e-tranquilidad);color:var(--e-claro-ink)}.e-paz{background:var(--e-paz);color:var(--e-claro-ink)}
+.e-calma{background:var(--e-calma);color:var(--e-claro-ink)}.e-satisfaccion{background:var(--e-satisfaccion);color:var(--e-claro-ink)}
+.e-rabia{background:var(--e-rabia);color:var(--on-color)}.e-culpa{background:var(--e-culpa);color:var(--on-color)}
+.e-tristeza{background:var(--e-tristeza);color:var(--on-color)}.e-frustracion{background:var(--e-frustracion);color:var(--on-color)}
+.e-ansiedad{background:var(--e-ansiedad);color:var(--e-claro-ink)}.e-aburrimiento{background:var(--e-aburrimiento);color:var(--e-claro-ink)}
+.e-miedo{background:var(--e-miedo);color:var(--e-claro-ink)}
 .e-ninguna{background:var(--e-ninguna);color:var(--ink)}.e-otra{background:var(--e-otra);color:var(--ink)}
 .sac-0{background:var(--sac-hambre);color:var(--ambar-ink)}.sac-1{background:var(--sac-bien);color:var(--ink)}.sac-2{background:var(--sac-pasado);color:var(--on-color)}
 .t4{display:grid;gap:10px}
@@ -655,7 +664,7 @@ body.veil .app,body.veil .dock,body.veil .fade,body.veil #overlay{visibility:hid
 
 <script>
 (function(){
-const VERSION='v0.17.1';
+const VERSION='v0.18';
 /* La clave de guardado y la marca de la copia («app»: 'comida-app') NO cambian con el nombre
    (D17, punto 4): cambiarlas vaciaría los móviles e invalidaría las copias guardadas. */
 const STORE='comida-app-proto-v1';
@@ -663,7 +672,11 @@ const TIPOS=[['desayuno','Desayuno'],['media_manana','Media mañana'],['comida',
 const TIPO_LBL=Object.fromEntries(TIPOS);
 const TIPO_PILL={media_manana:'M. mañana'};
 const PRINCIPALES=['desayuno','media_manana','comida','merienda','cena'];
-const EMOCIONES=['Felicidad','Ansiedad','Tristeza','Rabia','Culpa','Miedo','Aburrimiento','Frustración','Ninguna'];
+/* D25 (v0.18): el formulario alterna una agradable y una desagradable. Miedo sale del formulario
+   pero sigue siendo válida: los registros antiguos con Miedo no la pierden al importar ni al editar.
+   EMO_VALIDAS valida, importa, exporta y filtra; EMO_FORM solo pinta el formulario. */
+const EMO_FORM=['Felicidad','Tristeza','Tranquilidad','Ansiedad','Calma','Rabia','Interés','Aburrimiento','Satisfacción','Frustración','Paz','Culpa','Ninguna'];
+const EMO_VALIDAS=EMO_FORM.concat('Miedo');
 const ENERGIA=['Alta','Normal','Baja','Sueño','Apatía'];
 const SINTOMAS=['Dolor','Hinchazón','Malestar','Mareo','Gases','Acidez'];
 const HAMBRE=['Sí','Algo','No'];
@@ -815,7 +828,7 @@ function seed(){
       const x={tipo:tp,alimentos:una(COMIDAS[tp])};
       x.hora=tp==='picoteo'?(rnd()<.7?hora(16.5,18.75):rnd()<.5?hora(11.5,12.5):hora(22.5,23.5)):hora(...HORAS[tp]);
       if(rnd()<.85)x.hambre=tp==='picoteo'?peso({No:60,Algo:25,'Sí':15}):peso({'Sí':55,Algo:30,No:15});
-      const w={Ninguna:30,Felicidad:12,Ansiedad:10,Aburrimiento:8,Tristeza:5,Frustración:5,Rabia:2,Culpa:2,Miedo:2};
+      const w={Ninguna:18,Felicidad:10,Tranquilidad:10,Ansiedad:10,Aburrimiento:8,Satisfacción:6,Calma:5,Interés:4,Tristeza:5,Frustración:5,Paz:3,Rabia:2,Culpa:2};
       if(martes)w.Ansiedad+=25;
       if(tp==='picoteo'){w.Aburrimiento+=12;w.Ansiedad+=8;}
       const reunion=martes&&tp==='media_manana'&&rnd()<.8;
@@ -938,8 +951,8 @@ function sanearIngesta(x){
   (Array.isArray(x.etiquetas)?x.etiquetas:[]).forEach(t=>{const n=limpiarEtq(txt(t)),k=claveEtq(n);if(k&&!ks.has(k)&&etq.length<ETQ_MAX){ks.add(k);etq.push(n);}});
   const o=Object.assign(ingVacia(),{id:x.id,fecha:x.fecha,tipo:x.tipo,hora:horaValida(x.hora),alimentos:txt(x.alimentos),
     hambre:uno(x.hambre,HAMBRE),lugar:uno(x.lugar,LUGAR),pantalla:uno(x.pantalla,['Sí','No']),
-    emoAntes:varios(x.emoAntes,EMOCIONES),emoAntesOtra:txt(x.emoAntesOtra),pensAntes:txt(x.pensAntes),
-    emoDespues:varios(x.emoDespues,EMOCIONES),emoDespuesOtra:txt(x.emoDespuesOtra),pensDespues:txt(x.pensDespues),
+    emoAntes:varios(x.emoAntes,EMO_VALIDAS),emoAntesOtra:txt(x.emoAntesOtra),pensAntes:txt(x.pensAntes),
+    emoDespues:varios(x.emoDespues,EMO_VALIDAS),emoDespuesOtra:txt(x.emoDespuesOtra),pensDespues:txt(x.pensDespues),
     saciedad:uno(x.saciedad,SACIEDAD),energia:uno(x.energia,ENERGIA.concat('Otro')),energiaOtro:txt(x.energiaOtro),
     sintomas:varios(x.sintomas,SINTOMAS.concat('Otros')),sintomasOtros:txt(x.sintomasOtros),etiquetas:etq});
   if(x.ejemplo===true)o.ejemplo=true;
@@ -1176,7 +1189,9 @@ const FRANJAS=['7–10','10–13','13–16','16–19','19–22','22–7'];
 const FRANJA_TXT=['las 7 y las 10','las 10 y las 13','las 13 y las 16','las 16 y las 19','las 19 y las 22','las 22 y las 7'];
 const DIAS_L=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
 const DIAS_PL=['lunes','martes','miércoles','jueves','viernes','sábados','domingos'];
-const EMO_TODAS=EMOCIONES.concat('Otra');
+const EMO_TODAS=EMO_VALIDAS.concat('Otra');
+/* §9 (D25): Miedo solo sale en los filtros si algún registro lo tiene, en cualquier fecha. */
+const emoFiltro=()=>{const hay=Object.values(data.ingestas).some(x=>x.emoAntes.includes('Miedo')||x.emoDespues.includes('Miedo'));return EMO_TODAS.filter(e=>e!=='Miedo'||hay);};
 const PERIODOS=[['mes','Último mes'],['tres','3 meses'],['todo','Todo']];
 const SAC_TXT={'Con hambre':'Quedé con hambre','Bien':'Quedé bien','Me he pasado':'Me he pasado'};
 const filtroVacio=()=>({texto:'',emoAntes:[],dias:[],hambre:'',saciedad:'',tipos:[],etiquetas:[],sinEtiquetas:false,emoDespues:[],energia:[],sintomas:[],franjas:[],lugar:[]});
@@ -1440,7 +1455,7 @@ function t5(P){
 function t6(P){
   if(!Object.values(data.ingestas).some(x=>x.etiquetas.length))return tarjeta('Etiquetas y emociones','',vacioP('Aún no has puesto etiquetas. Están en «Contexto y etiquetas», al registrar.'));
   const conE=P.filter(x=>emosDe(x,'a').length);
-  const opts=EMO_TODAS.filter(e=>conE.some(x=>emosDe(x,'a').includes(e)));
+  const opts=emoFiltro().filter(e=>conE.some(x=>emosDe(x,'a').includes(e)));
   if(!opts.length)return tarjeta('Etiquetas y emociones','',vacioP('Aún no hay emociones antes anotadas en este periodo.'));
   const e=opts.includes(pat.t6)?pat.t6:(topEmos(P,'a',1)[0]||opts[0]);
   const m=new Map();
@@ -1465,7 +1480,7 @@ function renderBuscar(){
   const frow=(k,t,v)=>'<button type="button" class="frow" data-hoja="'+k+'"><span>'+t+'</span><em>'+esc(v||'Cualquiera')+'</em><b aria-hidden="true">›</b></button>';
   let h='<div class="field bus"><label for="f-buscar">Buscar en lo que comiste</label><div class="busin">'+ico('lupa')+'<input type="search" id="f-buscar" placeholder="p. ej. pasta, galletas, chocolate…" value="'+esc(f.texto)+'" autocomplete="off" enterkeyhint="search"></div>'
     +'<p class="hint">«pasta» encuentra pasta con albóndigas, pasta vegetal… Da igual tildes y mayúsculas.</p></div><section class="fcard">'
-    +grupo('Emoción antes','puedes marcar varias','<div class="pick">'+EMO_TODAS.map(e=>pill('emoAntes',e,esc(e),f.emoAntes.includes(e))).join('')+'</div>')
+    +grupo('Emoción antes','puedes marcar varias','<div class="pick">'+emoFiltro().map(e=>pill('emoAntes',e,esc(e),f.emoAntes.includes(e))).join('')+'</div>')
     +grupo('Día de la semana','','<div class="dias7">'+DOW.map((d,i)=>'<button type="button" data-fk="dias" data-fv="'+i+'" aria-pressed="'+f.dias.includes(i)+'" aria-label="'+cap(DIAS_L[i])+'">'+d+'</button>').join('')+'</div>')
     +grupo('¿Tenías hambre?','',segF('hambre',[['','Da igual']].concat(HAMBRE.map(v=>[v,v])),f.hambre))
     +grupo('¿Cómo te quedaste?','',segF('saciedad',[['','Da igual']].concat(SACIEDAD.map(v=>[v,v])),f.saciedad))
@@ -1494,7 +1509,7 @@ function openHoja(k){
   const f=pat.filtros;
   const gp=(key,opts,sel)=>'<div class="pick">'+opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return '<button type="button" data-fk="'+key+'" data-fv="'+esc(v)+'" aria-pressed="'+sel.map(String).includes(String(v))+'">'+esc(l)+'</button>';}).join('')+'</div>';
   const t={emoDespues:'Emoción después',energia:'Energía y síntomas después',franjas:'Hora del día',lugar:'Dónde',periodo:'Periodo'}[k];
-  const body=k==='emoDespues'?gp('emoDespues',EMO_TODAS,f.emoDespues)
+  const body=k==='emoDespues'?gp('emoDespues',emoFiltro(),f.emoDespues)
     :k==='energia'?'<div class="field"><span class="lbl">Energía</span>'+gp('energia',ENERGIA.concat('Otro'),f.energia)+'</div><div class="field"><span class="lbl">Síntomas físicos</span>'+gp('sintomas',SINTOMAS.concat('Otros'),f.sintomas)+'</div>'
     :k==='franjas'?gp('franjas',FRANJAS.map((l,i)=>[i,l+' h']),f.franjas)
     :k==='lugar'?gp('lugar',LUGAR,f.lugar)
@@ -1643,6 +1658,15 @@ async function renGuardar(){
 
 /* ---------- hoja: ingesta ---------- */
 let draft=null;
+/* Las emociones del formulario (D25): las de EMO_FORM y, solo si este registro ya las tiene, las que
+   salieron del formulario (Miedo), antes de «Otra», para poder quitarlas. */
+const emoOpciones=sel=>EMO_FORM.concat(EMO_VALIDAS.filter(e=>!EMO_FORM.includes(e)&&sel.includes(e)),'Otra');
+function emoCampo(name,sel,otra){
+  const v=sel.concat(otra?['Otra']:[]);
+  return '<div class="field"><div class="lblrow"><span class="lbl" id="lb-'+name+'">¿Cómo me siento?</span><span class="aside" id="as-'+name+'">puedes marcar varias</span></div>'
+    +'<div class="pick" data-pick="'+name+'" data-multi="1" role="group" aria-labelledby="lb-'+name+'" aria-describedby="as-'+name+'">'
+    +emoOpciones(sel).map(o=>'<button type="button" data-v="'+esc(o)+'" aria-pressed="'+v.includes(o)+'">'+esc(o)+'</button>').join('')+'</div></div>';
+}
 function openIngesta(id,tipo,part){
   if(ponerHoy())render();
   const now=new Date();
@@ -1665,7 +1689,7 @@ function openIngesta(id,tipo,part){
     +'<div class="field"><span class="lbl">Día</span><span class="day">'+esc(cap(longDate(draft.fecha)))+'</span></div></div></div>'
     +'<details class="block antes"'+(openA?' open':'')+'>'+sum('antes','Antes de comer','opcional')+'<div class="inner">'
     +segrow('hambre','¿Tengo hambre?',HAMBRE,draft.hambre)
-    +'<div class="field"><legend>¿Cómo me siento?</legend>'+pick('emoAntes',EMOCIONES.concat('Otra'),draft.emoAntes.concat(draft.emoAntesOtra?['Otra']:[]),true)+'</div>'
+    +emoCampo('emoAntes',draft.emoAntes,draft.emoAntesOtra)
     +other('emoAntesOtra',draft.emoAntesOtra,'Otra emoción',!!draft.emoAntesOtra)
     +'<div class="field"><label for="f-pensAntes">¿Qué pienso?</label><textarea id="f-pensAntes" maxlength="'+TXT_MAX+'">'+esc(draft.pensAntes)+'</textarea></div></div></details>'
     /* Contexto y etiquetas (D16): «¿Con pantalla?» ya no se pregunta; la de los registros viejos se conserva. */
@@ -1679,7 +1703,7 @@ function openIngesta(id,tipo,part){
     +'<div class="tops" id="etqTop"></div></div>'
     +'</div></details>'
     +'<details class="block despues"'+(openD?' open':'')+'>'+sum('despues','Después de comer','Puedes rellenarlo luego')+'<div class="inner">'
-    +'<div class="field"><legend>¿Cómo me siento?</legend>'+pick('emoDespues',EMOCIONES.concat('Otra'),draft.emoDespues.concat(draft.emoDespuesOtra?['Otra']:[]),true)+'</div>'
+    +emoCampo('emoDespues',draft.emoDespues,draft.emoDespuesOtra)
     +other('emoDespuesOtra',draft.emoDespuesOtra,'Otra emoción',!!draft.emoDespuesOtra)
     +'<div class="field"><label for="f-pensDespues">¿Qué pienso?</label><textarea id="f-pensDespues" maxlength="'+TXT_MAX+'">'+esc(draft.pensDespues)+'</textarea></div>'
     +segrow('saciedad','¿Cómo me he quedado?',SACIEDAD,draft.saciedad).replace('class="segrow"','class="segrow sac"')
@@ -2167,11 +2191,13 @@ function openBackup(tab){
     +(bkTab==='guardar'?g:r)+'</div></div>';
   document.body.style.overflow='hidden';
 }
+const COPIA_VERSION=4;
 function backupJson(){
-  /* v3 (D16): saciedad y etiquetas en cada ingesta, y las parejas de etiquetas «No son la misma». Nunca el PIN. */
+  /* v3 (D16): saciedad y etiquetas en cada ingesta, y las parejas de etiquetas «No son la misma». Nunca el PIN.
+     v4 (D25, v0.18): el mismo contenido, con las emociones nuevas; una app anterior no la importa. */
     /* Los datos de ejemplo nunca van en la copia (D17.11). */
   const dias=Object.fromEntries(Object.entries(data.dias).filter(([,di])=>!di.ejemplo));
-  const o={app:'comida-app',version:3,exportado:new Date().toISOString(),ingestas:Object.values(data.ingestas).filter(x=>!x.ejemplo),dias,etiquetasDistintas:data.etiquetasDistintas||[]};
+  const o={app:'comida-app',version:COPIA_VERSION,exportado:new Date().toISOString(),ingestas:Object.values(data.ingestas).filter(x=>!x.ejemplo),dias,etiquetasDistintas:data.etiquetasDistintas||[]};
   if(perfil.nombre)o.perfil={nombre:perfil.nombre};
   return JSON.stringify(o,null,2);
 }
@@ -2194,11 +2220,16 @@ function readImport(file){
   r.onload=()=>parseImport(r.result);
   r.readAsText(file);
 }
+const COPIA_NUEVA='Esta copia es de una versión más nueva de la app. Actualízala para importarla.';
+const copiaVersionOk=o=>o.version==null||(Number.isInteger(o.version)&&o.version>=1&&o.version<=COPIA_VERSION);
 function parseImport(text){
   try{
     if(String(text).length>IMPORT_MAX)throw 0;
     const o=JSON.parse(String(text).trim());
     if(!o||o.app!=='comida-app'||!Array.isArray(o.ingestas))throw 0;
+    /* §10 (D25): una copia de una versión más nueva podría traer valores que esta app no conoce y
+       perderlos en silencio: se rechaza. Sin «version», como antes (copias muy antiguas). */
+    if(!copiaVersionOk(o))throw typeof o.version==='number'&&o.version>COPIA_VERSION?COPIA_NUEVA:0;
     const m=mergeImport(o),fecha=m.exportado?'del '+esc(new Date(m.exportado).toLocaleDateString('es-ES')):'sin fecha';
     const noLeidos=m.malas?' '+(m.malas===1?'1 registro no se ha podido leer':m.malas+' registros no se han podido leer')+'.':'';
     const pl=(n,a,b)=>n+' '+(n===1?a:b);
@@ -2206,7 +2237,7 @@ function parseImport(text){
     pendingImport=m;m.o=o;
     const q=[];if(m.nuevas)q.push('<b>'+pl(m.nuevas,'comida nueva','comidas nuevas')+'</b>');if(m.completadas)q.push('huecos en <b>'+pl(m.completadas,'comida','comidas')+'</b>');if(m.dias)q.push('<b>'+pl(m.dias,'cierre de día','cierres de día')+'</b>');if(m.nombre)q.push('tu nombre');
     $('importMsg').innerHTML='<div class="confirm"><span>Copia '+fecha+'. Se añade: '+q.join(', ')+'. Lo que ya está anotado no se cambia.'+noLeidos+'</span><div class="row2"><button class="btn primary small" id="doImport">Recuperar</button><button class="btn ghost small" id="cancelImport">Cancelar</button></div></div>';
-  }catch(e){$('importMsg').innerHTML='<p class="status" style="color:var(--danger)">Eso no es una copia de Comida Consciente. Usa el archivo .json o el texto completo que guardaste desde «Guardar copia».</p>';}
+  }catch(e){pendingImport=null;$('importMsg').innerHTML='<p class="status" style="color:var(--danger)">'+(e===COPIA_NUEVA?COPIA_NUEVA:'Eso no es una copia de Comida Consciente. Usa el archivo .json o el texto completo que guardaste desde «Guardar copia».')+'</p>';}
 }
 /* Fusionar (decidido el 24-09-2026): lo que no está se añade y lo que está en blanco se
    rellena; lo que ya tiene datos en este móvil no se toca. Se prepara sobre una copia de

@@ -2,7 +2,7 @@
 // Con red, siempre la versión publicada, que se guarda para la próxima vez. Sin red, o si la red tarda
 // más de 4 s, la guardada. Solo guarda los archivos de la app, nunca los datos: esos siguen en el
 // localStorage del navegador. tests/test_sw.py comprueba que VERSION es la de index.html.
-const VERSION = 'v0.17.1';
+const VERSION = 'v0.18';
 const CACHE = 'comida-consciente-' + VERSION;
 const ARCHIVOS = ['./', 'index.html', 'privacidad.html', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png',
   'fonts/fraunces.woff2', 'fonts/atkinson-400.woff2', 'fonts/atkinson-700.woff2', 'fonts/atkinson-400-italic.woff2'];

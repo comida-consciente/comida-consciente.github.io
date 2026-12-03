@@ -224,6 +224,16 @@ def test_etiquetas_pasan_de_los_limites():
     assert "fuera_de_rango" in _codigos(validar(larga, "2026-09-28.md"), ERROR)
 
 
+@pytest.mark.parametrize("emocion", ["tranquilidad", "calma", "interes", "satisfaccion", "paz"])
+def test_emociones_nuevas_d25_son_validas(emocion):
+    texto = _dia_con(f'    emociones_antes: [{emocion}]\n    emociones_despues: [{emocion}, miedo]\n')
+    assert [h for h in validar(texto, "2026-09-28.md") if h.nivel == ERROR] == []
+
+
+def test_tranquilo_sugiere_tranquilidad():
+    assert "tranquilidad" in sugerir("tranquilo", "emocion").candidatos
+
+
 def test_etiquetas_no_es_una_lista():
     hallazgos = validar(_dia_con('    etiquetas: Reunión jefe\n'), "2026-09-28.md")
     assert "tipo_dato" in _codigos(hallazgos, ERROR)

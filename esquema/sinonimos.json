@@ -38,7 +38,22 @@
     "nada": ["ninguna"],
     "neutro": ["ninguna"],
     "normal": ["ninguna"],
-    "tranquilo": ["ninguna", "otra"]
+    "tranquilo": ["tranquilidad", "calma"],
+    "tranquila": ["tranquilidad", "calma"],
+    "relajado": ["calma", "tranquilidad"],
+    "relajada": ["calma", "tranquilidad"],
+    "relajacion": ["calma", "tranquilidad"],
+    "sereno": ["calma"],
+    "serena": ["calma"],
+    "serenidad": ["calma"],
+    "interesado": ["interes"],
+    "interesada": ["interes"],
+    "curiosidad": ["interes"],
+    "ilusion": ["interes"],
+    "satisfecho": ["satisfaccion"],
+    "satisfecha": ["satisfaccion"],
+    "a_gusto": ["satisfaccion"],
+    "en_paz": ["paz"]
   },
   "energia": {
     "cansado": ["sueno", "baja"],
