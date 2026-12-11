@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KpNy7WTUH2Lfxnp2ixGFkY3NstegDtZ8i3jM/7I+0uQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j95T3W9/SuRGmyO/M9PkUoMbew3irgtdL0jRw3QYocA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Comida Consciente</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -324,7 +324,13 @@ textarea{min-height:64px;resize:vertical}
 .segrow .pick button{border:0;background:transparent;border-radius:11px;padding:6px 12px;font-weight:700;color:var(--ink-2)}
 .segrow .pick button[aria-pressed="true"]{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .whenrow{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:end}
-.whenrow input[type="time"]{font-family:var(--f-display);font-weight:500;font-size:20px;width:auto;padding:4px 12px}
+.hhmm{display:flex;align-items:center;gap:4px;position:relative}
+.hhmm input[type="text"]{font-family:var(--f-display);font-weight:500;font-size:20px;width:3.2ch;box-sizing:content-box;text-align:center;padding:4px 8px}
+.hhmm>span{font-family:var(--f-display);font-size:20px}
+.relojb{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin-left:4px;border:1px solid var(--line-2);background:var(--field);border-radius:14px;color:var(--ink)}
+.horaoc{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;padding:0;border:0;min-height:0}
+.horaq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.horaq .chip{min-height:32px;padding:4px 10px;font-size:13px}
 .whenrow .day{font-size:15px;padding-bottom:10px;overflow-wrap:anywhere}
 .hint{font-size:13px;color:var(--ink-3);margin:0}
 /* D16: resumen de los bloques plegados, «Contexto y etiquetas» y «¿Cómo me he quedado?» */
@@ -1685,8 +1691,9 @@ function openIngesta(id,tipo,part){
     +'<div class="block"><div class="field"><span class="lbl">¿Qué comida?</span>'+tipos+'</div>'
     +'<div class="field"><label for="f-alimentos">Alimentos y bebidas</label><input type="text" id="f-alimentos" maxlength="'+TXT_MAX+'" placeholder="Ej.: café con leche y tostada" value="'+esc(draft.alimentos)+'" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="aliSug">'
     +'<div class="sug" id="aliSug" role="listbox" aria-label="Alimentos que ya has apuntado" hidden></div></div>'
-    +'<div class="whenrow"><div class="field"><label for="f-hora">Hora</label><input type="time" id="f-hora" value="'+esc(draft.hora)+'"></div>'
-    +'<div class="field"><span class="lbl">Día</span><span class="day">'+esc(cap(longDate(draft.fecha)))+'</span></div></div></div>'
+    +'<div class="whenrow"><div class="field"><label for="f-hh">Hora</label><div class="hhmm"><input type="text" id="f-hh" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Hora, de 0 a 23" value="'+esc((draft.hora||'').slice(0,2))+'"><span aria-hidden="true">:</span><input type="text" id="f-mm" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Minutos, de 0 a 59" value="'+esc((draft.hora||'').slice(3,5))+'"><button type="button" class="relojb" data-reloj aria-label="Elegir la hora en el reloj"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><input type="time" id="f-hora" class="horaoc" tabindex="-1" aria-hidden="true" value="'+esc(draft.hora)+'"></div></div>'
+    +'<div class="field"><span class="lbl">Día</span><span class="day">'+esc(cap(longDate(draft.fecha)))+'</span></div></div>'
+    +'<div class="horaq" role="group" aria-label="Ajustar la hora">'+[['0','Ahora'],['30','Hace 30 min'],['60','Hace 1 h'],['','Sin hora']].map(q=>'<button type="button" class="chip" data-hora="'+q[0]+'">'+q[1]+'</button>').join('')+'</div></div>'
     +'<details class="block antes"'+(openA?' open':'')+'>'+sum('antes','Antes de comer','opcional')+'<div class="inner">'
     +segrow('hambre','¿Tengo hambre?',HAMBRE,draft.hambre)
     +emoCampo('emoAntes',draft.emoAntes,draft.emoAntesOtra)
@@ -2557,6 +2564,8 @@ document.addEventListener('click',e=>{
   if(t.id==='pickFile'){$('importFile').click();return;}
   if(t.id==='doImport'){doImport();return;}
   if(t.id==='cancelImport'){pendingImport=null;$('importMsg').innerHTML='';return;}
+  if(t.dataset.hora!==undefined){const f=$('f-hora');if(f){if(t.dataset.hora==='')f.value='';else{const d=new Date(Date.now()-Number(t.dataset.hora)*6e4);f.value=pad(d.getHours())+':'+pad(d.getMinutes());}f.dispatchEvent(new Event('input',{bubbles:true}));}return;}
+  if(t.dataset.reloj!==undefined){const f=$('f-hora');if(f){try{f.showPicker();}catch(er){try{f.focus();f.click();}catch(e2){}}}return;}
   if(t.dataset.edit){openIngesta(t.dataset.edit,null,t.dataset.part);return;}
   if(t.dataset.new){openIngesta(null,t.dataset.new);return;}
   if(t.dataset.day){ui.cursor=t.dataset.day;render();return;}
@@ -2637,7 +2646,20 @@ document.addEventListener('click',e=>{
     resumenForm();
   }
 });
+/* Hora escrita a mano: dos casillas (hora y minutos); con el segundo dígito de la hora salta a los minutos.
+   #f-hora (type=time, oculto) guarda el valor «HH:MM» y es el que abre el reloj y el que lee guardarIngesta. */
+function horaDesdeCasillas(){
+  const h=$('f-hh').value.replace(/\D/g,''),m=$('f-mm').value.replace(/\D/g,'');
+  $('f-hora').value=(!h&&!m)?'':pad(Math.min(23,+h||0))+':'+pad(Math.min(59,+m||0));
+}
+function casillasDesdeHora(){const v=$('f-hora').value;$('f-hh').value=v.slice(0,2);$('f-mm').value=v.slice(3,5);}
 document.addEventListener('input',e=>{
+  if(e.target.id==='f-hh'||e.target.id==='f-mm'){
+    const el=e.target;el.value=el.value.replace(/\D/g,'').slice(0,2);
+    if(el.id==='f-hh'&&el.value.length===2){el.value=pad(Math.min(23,+el.value));$('f-mm').focus();$('f-mm').select();}
+    horaDesdeCasillas();resumenForm();return;
+  }
+  if(e.target.id==='f-hora'){casillasDesdeHora();resumenForm();return;}
   if(e.target.id==='f-etq'){sugIx=0;pintarSug();return;}
   if(e.target.id==='f-alimentos'){aliIx=-1;pintarSugAli();resumenForm();return;}
   if(e.target.id==='f-buscar'){pat.filtros.texto=e.target.value;$('verWrap').outerHTML=botonVer();return;}
@@ -2645,7 +2667,7 @@ document.addEventListener('input',e=>{
   if(e.target.closest('#fIng'))resumenForm();
 });
 /* Las sugerencias de alimentos se cierran al pasar a otro campo. */
-document.addEventListener('focusin',e=>{if(e.target.id!=='f-alimentos'&&!e.target.closest('#aliSug'))ocultarSugAli();});
+document.addEventListener('focusin',e=>{if(e.target.id==='f-hh'||e.target.id==='f-mm')setTimeout(()=>{try{e.target.select();}catch(er){}},0);if(e.target.id!=='f-alimentos'&&!e.target.closest('#aliSug'))ocultarSugAli();});
 /* Las tarjetas de Patrones que se abren siguen abiertas al repintar (cambiar el periodo, la emoción…). */
 document.addEventListener('toggle',e=>{const c=e.target.dataset&&e.target.dataset.pleg;if(c){if(e.target.open)pat.abiertas.add(c);else pat.abiertas.delete(c);}},true);
 /* SEG-10: otra pestaña ha guardado. Sin nada a medias, se lee y se pinta; con una hoja abierta,
@@ -2666,6 +2688,8 @@ document.addEventListener('touchend',e=>{
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)moverSemana(dx<0?1:-1);
 },{passive:true});
 document.addEventListener('change',e=>{
+  if(e.target.id==='f-hora'){casillasDesdeHora();return;}
+  if(e.target.id==='f-hh'||e.target.id==='f-mm'){horaDesdeCasillas();casillasDesdeHora();return;}
   if(e.target.id==='importFile'&&e.target.files[0])readImport(e.target.files[0]);
   if(e.target.id==='f-nombre')setNombre(e.target.value);
   if(e.target.id==='t6sel'){pat.t6=e.target.value;render();}
