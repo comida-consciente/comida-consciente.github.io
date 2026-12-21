@@ -1,6 +1,6 @@
 {
   "name": "comida-consciente-android",
-  "version": "0.19",
+  "version": "0.20",
   "private": true,
   "license": "UNLICENSED",
   "description": "Comida Consciente como app de Android (Capacitor). La web de la carpeta de arriba es el original: aquí sólo se copia y se empaqueta.",
@@ -15,7 +15,8 @@
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.0",
     "@capacitor/filesystem": "^8.1.5",
-    "@capacitor/share": "^8.0.3"
+    "@capacitor/share": "^8.0.3",
+    "@capawesome/capacitor-app-update": "8.1.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
