@@ -16,7 +16,7 @@ const EXPUESTO = `globalThis.app={
   derivarClave,cifrar,descifrar,refrescar,save,load,bannerHtml,hayRoto,cifrarConPin,
   contarFallo,bloquear,FALLOS_MAX,STORE,
   EMO_FORM,EMO_VALIDAS,emoCampo,emoOpciones,emoFiltro,backupJson,parseImport,copiaVersionOk,
-  COPIA_VERSION,COPIA_NUEVA,exportText,
+  COPIA_VERSION,COPIA_NUEVA,exportText,trozosAli,trozosHtml,
   get pendingImport(){return pendingImport},
   get data(){return data},set data(v){data=v},
   get ultimoRaw(){return ultimoRaw},get perfil(){return perfil},

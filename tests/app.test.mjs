@@ -214,3 +214,13 @@ test('Filtros: Miedo solo aparece si algún registro lo tiene, y entonces filtra
   app.data.ingestas.v1 = app.sanearIngesta(ingesta('v1', { fecha: '2025-01-10', emoDespues: ['Miedo'] }));
   assert.ok(app.emoFiltro().includes('Miedo'));
 });
+
+// ---- v0.21 (D28): los alimentos, separados por comas y a la vista ----
+test('Alimentos: separa por comas, no por «y», y lo que se pinta va escapado', () => {
+  const { app } = cargarApp();
+  assert.deepEqual([...app.trozosAli('tostada de jamón york, zumo de naranja')], ['tostada de jamón york', 'zumo de naranja']);
+  assert.deepEqual([...app.trozosAli('tostada de jamón y queso')], ['tostada de jamón y queso']);
+  assert.deepEqual([...app.trozosAli(' , café ;; pan, ')], ['café', 'pan']);
+  assert.equal(app.trozosHtml(''), '');
+  assert.equal(app.trozosHtml('<img src=x>, pan'), '<span>&lt;img src=x&gt;</span><span>pan</span>');
+});

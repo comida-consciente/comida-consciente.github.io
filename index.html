@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CgXFuCTEASqD5n0C+I01GFBvsT6R17CXQZhmv+gntFk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nHT9PnUw+MEpBXejJB3Jpdy3Z3bRc+PASqDHGkyhJo0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Comida Consciente</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -346,6 +346,9 @@ details.block.contexto > summary .bd{background:var(--ink-3)}
 .chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--field);color:var(--ink);font-size:14px}
 .chip span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+/* v0.21 (D28): los alimentos tal como los separa la app */
+.trozos{display:flex;flex-wrap:wrap;gap:6px}
+.trozos span{background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:4px 11px;font-size:14px;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .etqin{position:relative}
 .etqin .hash{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-3);font-weight:700;pointer-events:none}
 .etqin input{padding-left:30px;min-height:48px}
@@ -1046,7 +1049,7 @@ body.veil .app,body.veil .dock,body.veil .fade,body.veil #overlay{visibility:hid
 })();
 /* ==== avisos-version.js (fin) ==== */
 (function(){
-const VERSION='v0.20';
+const VERSION='v0.21';
 /* La clave de guardado y la marca de la copia («app»: 'comida-app') NO cambian con el nombre
    (D17, punto 4): cambiarlas vaciaría los móviles e invalidaría las copias guardadas. */
 const STORE='comida-app-proto-v1';
@@ -1056,6 +1059,9 @@ const STORE='comida-app-proto-v1';
    En la web no se conecta a nada (D17.4): el aviso de versión nueva lo da sw.js (avisoWeb:'sw').
    Se llama aquí, antes de leer o guardar nada: quien ya tenía registros viene de una versión anterior. */
 const NOVEDADES={
+  'v0.21':[
+    '+ Al apuntar lo que comes, separa con comas: debajo verás cada alimento por separado.',
+  ],
   'v0.20':[
     '+ Al abrir una versión nueva, aquí verás lo que ha cambiado.',
     '+ La app te avisa cuando hay una versión nueva en Google Play y se actualiza sin salir.',
@@ -2080,7 +2086,8 @@ function openIngesta(id,tipo,part){
   $('overlay').innerHTML='<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="grab" aria-hidden="true"></div><form class="sheet-in" id="fIng">'
     +'<div class="sheet-head"><button type="button" class="btn ghost" data-close>Cancelar</button><h3 id="sh-t">'+(id?'Editar':'Nuevo registro')+'</h3><button class="btn primary small" type="submit">Guardar</button></div>'
     +'<div class="block"><div class="field"><span class="lbl">¿Qué comida?</span>'+tipos+'</div>'
-    +'<div class="field"><label for="f-alimentos">Alimentos y bebidas</label><input type="text" id="f-alimentos" maxlength="'+TXT_MAX+'" placeholder="Ej.: café con leche y tostada" value="'+esc(draft.alimentos)+'" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="aliSug">'
+    +'<div class="field"><div class="lblrow"><label for="f-alimentos">Alimentos y bebidas</label><span class="aside" id="aliAviso">Separa con comas</span></div><input type="text" id="f-alimentos" maxlength="'+TXT_MAX+'" placeholder="Ej.: café con leche, tostada" aria-describedby="aliAviso" value="'+esc(draft.alimentos)+'" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="aliSug">'
+    +'<div class="trozos" id="aliTrozos"'+(trozosAli(draft.alimentos).length?'':' hidden')+'>'+trozosHtml(draft.alimentos)+'</div>'
     +'<div class="sug" id="aliSug" role="listbox" aria-label="Alimentos que ya has apuntado" hidden></div></div>'
     +'<div class="whenrow"><div class="field"><label for="f-hh">Hora</label><div class="hhmm"><input type="text" id="f-hh" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Hora, de 0 a 23" value="'+esc((draft.hora||'').slice(0,2))+'"><span aria-hidden="true">:</span><input type="text" id="f-mm" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Minutos, de 0 a 59" value="'+esc((draft.hora||'').slice(3,5))+'"><button type="button" class="relojb" data-reloj aria-label="Elegir la hora en el reloj"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><input type="time" id="f-hora" class="horaoc" tabindex="-1" aria-hidden="true" value="'+esc(draft.hora)+'"></div></div>'
     +'<div class="field"><span class="lbl">Día</span><span class="day">'+esc(cap(longDate(draft.fecha)))+'</span></div></div>'
@@ -2175,6 +2182,10 @@ function addEtq(t,foco){
 let aliIx=-1;
 const ALI_MAX=5;
 const trozosAli=t=>String(t||'').split(/[,;]/).map(s=>s.trim()).filter(Boolean);
+/* v0.21 (D28): debajo del campo, una pastilla por alimento, para ver cómo lo separa la app. Solo
+   informa: se guarda el texto tal cual y nada obliga a poner comas. */
+const trozosHtml=t=>trozosAli(t).map(a=>'<span>'+esc(a)+'</span>').join('');
+function pintarTrozos(){const box=$('aliTrozos');if(!box)return;box.innerHTML=trozosHtml($('f-alimentos').value);box.hidden=!box.innerHTML;}
 function catalogoAli(){
   if(!data)return [];
   const m=new Map();
@@ -2215,7 +2226,7 @@ function ponerAli(i){
   const it=sugerenciasAli(),inp=$('f-alimentos');if(!it||!it[i])return;
   const v=inp.value,j=Math.max(v.lastIndexOf(','),v.lastIndexOf(';'));
   const antes=j<0?'':v.slice(0,j+1)+' ';
-  inp.value=antes+it[i].nombre;
+  inp.value=antes+it[i].nombre;pintarTrozos();
   ocultarSugAli();inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);resumenForm();
 }
 function guessTipo(d){const h=d.getHours()+d.getMinutes()/60;return h<10.5?'desayuno':h<12.5?'media_manana':h<16?'comida':h<19.5?'merienda':'cena';}
@@ -3052,7 +3063,7 @@ document.addEventListener('input',e=>{
   }
   if(e.target.id==='f-hora'){casillasDesdeHora();resumenForm();return;}
   if(e.target.id==='f-etq'){sugIx=0;pintarSug();return;}
-  if(e.target.id==='f-alimentos'){aliIx=-1;pintarSugAli();resumenForm();return;}
+  if(e.target.id==='f-alimentos'){aliIx=-1;pintarTrozos();pintarSugAli();resumenForm();return;}
   if(e.target.id==='f-buscar'){pat.filtros.texto=e.target.value;$('verWrap').outerHTML=botonVer();return;}
   if(e.target.id==='f-ren'&&etqUi.renAviso){etqUi.renAviso='';$('renAviso').hidden=true;$('renOk').textContent='Guardar';return;}
   if(e.target.closest('#fIng'))resumenForm();
