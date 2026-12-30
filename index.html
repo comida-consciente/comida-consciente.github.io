@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nHT9PnUw+MEpBXejJB3Jpdy3Z3bRc+PASqDHGkyhJo0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9RpFJJll/auJXZprL4iF8tsu1Cv+oBPzPiWYtFu9Ma4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Comida Consciente</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -358,6 +358,8 @@ details.block.contexto > summary .bd{background:var(--ink-3)}
 .sug button:first-child{border-top:0}
 .sug button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sug button small{flex:none;font-size:13px;color:var(--ink-2)}
+/* v0.22 (D29): un plato entero no se corta: ocupa las líneas que haga falta */
+.sug button.pl{padding-block:8px}.sug button.pl span{white-space:normal;overflow-wrap:anywhere}
 .sug button.hl{background:var(--accent-soft)}
 .sug button.new{color:var(--accent);font-weight:700}
 .tops{display:grid;gap:6px}
@@ -466,6 +468,10 @@ details.pcard[open] > summary .chev{transform:rotate(180deg)}
 .legend .lr{margin-left:auto}
 .stack{display:flex;gap:2px;height:30px;border-radius:9px;overflow:hidden;margin-top:6px}
 .stack.s26{height:26px;margin-top:0}
+/* v0.22 (D30): reparto de emociones en «Cómo llegas a comer» */
+.rep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:12px 0 0;font-size:14px}
+.rep span{display:flex;align-items:center;gap:8px;min-width:0}.rep i{width:14px;height:14px;border-radius:4px;flex:none}.rep b{margin-left:auto}
+.rept{margin:18px 0 8px;font-size:14px;font-weight:700}
 .svacio{flex:1;background:var(--surface-2)}
 .sg{border:0;padding:0 4px;min-width:0;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:grid;place-items:center}
 .t3f{margin-top:12px}
@@ -1049,7 +1055,7 @@ body.veil .app,body.veil .dock,body.veil .fade,body.veil #overlay{visibility:hid
 })();
 /* ==== avisos-version.js (fin) ==== */
 (function(){
-const VERSION='v0.21';
+const VERSION='v0.22';
 /* La clave de guardado y la marca de la copia («app»: 'comida-app') NO cambian con el nombre
    (D17, punto 4): cambiarlas vaciaría los móviles e invalidaría las copias guardadas. */
 const STORE='comida-app-proto-v1';
@@ -1059,6 +1065,10 @@ const STORE='comida-app-proto-v1';
    En la web no se conecta a nada (D17.4): el aviso de versión nueva lo da sw.js (avisoWeb:'sw').
    Se llama aquí, antes de leer o guardar nada: quien ya tenía registros viene de una versión anterior. */
 const NOVEDADES={
+  'v0.22':[
+    '+ La app recuerda tus platos: escribe «pasta» y toca uno de los que ya apuntaste para ponerlo entero.',
+    '+ En Patrones, «Cómo llegas a comer» enseña también el reparto de tus emociones, antes y después.',
+  ],
   'v0.21':[
     '+ Al apuntar lo que comes, separa con comas: debajo verás cada alimento por separado.',
   ],
@@ -1456,7 +1466,7 @@ async function bajarRoto(){
 function bannerHtml(){
   if(guardadoFalla)return '<div class="banner" role="alert"><span>No se ha podido guardar en este móvil. Guarda una copia antes de cerrar la app.</span><div class="row2"><button class="btn primary small" id="bannerBackup">Guardar copia</button></div></div>';
   if(hayRoto())return '<div class="banner" role="alert"><span>Había registros guardados que <b>no se han podido leer</b>. Descárgalos tal cual antes de descartarlos.</span><div class="row2"><button class="btn primary small" id="rotoBaj">Descargar lo que había</button><button class="btn ghost small" id="rotoNo">Descartar</button></div></div>';
-  if(data.ejemplos)return '<div class="banner"><span>Estás viendo <b>datos de ejemplo</b>. Lo que apuntes se queda solo en este móvil.</span><div class="row2"><button class="btn primary small" id="clearEx">Empezar en blanco</button></div></div>';
+  if(data.ejemplos)return '<div class="banner">'+(ui.sec==='hoy'?'<span><b>Apunta lo que comes y cómo te sientes, antes y después.</b> Para darte cuenta, no para controlarte: aquí no hay calorías ni notas.</span>':'')+'<span>Lo que ves son <b>datos de ejemplo</b>. Lo que apuntes se queda solo en este móvil.</span><div class="row2"><button class="btn primary small" id="clearEx">Empezar en blanco</button></div></div>';
   const reales=Object.values(data.ingestas).filter(x=>!x.ejemplo).length;
   const dias=data.ultimaCopia?Math.floor((Date.now()-new Date(data.ultimaCopia).getTime())/864e5):null;
   if(reales<5||(dias!==null&&dias<7))return '';
@@ -1705,7 +1715,7 @@ const tarjeta=(tit,sub,body,pie,extra)=>{
   return '<details class="pcard" data-pleg="'+clave+'"'+(pat.abiertas.has(clave)?' open':'')+'><summary><span class="tw"><h3>'+tit+'</h3><span class="pres">'+res+'</span></span><span class="chev" aria-hidden="true">⌄</span></summary>'+cuerpo+'</details>';
 };
 const RESUMEN_PAT=[
-  ['t2','Tus emociones de antes o de después, día a día.'],
+  ['t2','Qué emociones llevabas, antes o después, y en qué días.'],
   ['t3','Qué emoción queda después, según la de antes.'],
   ['t4','Lo que respondes a «¿Cómo me he quedado?» en cada comida.'],
   ['t5','Qué parte de cada franja del día es sin hambre.'],
@@ -1761,10 +1771,21 @@ function t1(P){
   const pie=[fuera?plural(fuera,'ingesta','ingestas')+' sin emociones antes o sin el hambre anotada no cuentan aquí.':'',algo?'Algo de hambre ('+algo+') no entra en esta comparación.':''].filter(Boolean).join(' ');
   return tarjeta(tit,sub,body,pie);
 }
+/* v0.22 (D30): en cuántas ingestas sale cada emoción: las 5 más frecuentes y «Otras». Solo el reparto:
+   ni totales de «agradables», ni porcentajes, ni comparación con otros periodos. */
+function reparto(P,l){
+  const k=l==='a'?'emoAntes':'emoDespues',mom=l==='a'?'antes':'después',todas=topEmos(P,l,99);
+  const cuenta=es=>P.filter(x=>emosDe(x,l).some(e=>es.includes(e))).length;
+  const g=todas.slice(0,5).map(e=>[e,[e]]).concat(todas.length>5?[['Otras',todas.slice(5)]]:[]).map(([e,es])=>[e,es,cuenta(es)]);
+  const cl=e=>'e-'+(e==='Otras'?'otra':esc(emoSlug(e))),nada=cuenta(['Ninguna']);
+  return '<div class="stack">'+g.map(([e,es,n])=>verBtn({[k]:es},(e==='Otras'?'Otras emociones':e)+' '+mom+' de comer','','sg '+cl(e),e+', '+mom+': '+n,'flex:'+n+' 1 0')).join('')+'</div>'
+    +'<div class="rep">'+g.map(([e,,n])=>'<span><i class="'+cl(e)+'"></i>'+esc(e)+'<b>'+n+'</b></span>').join('')+'</div>'
+    +'<p class="ppie">Una ingesta puede llevar varias emociones.'+(nada?' En '+nada+' marcaste «Ninguna».':'')+'</p>';
+}
 /* T2 · Q3b */
 function t2(P){
   const l=pat.t2,k=l==='a'?'emoAntes':'emoDespues',xs=P.filter(x=>emosDe(x,l).length),cols=topEmos(P,l,5);
-  const tit='Cómo llegas a comer, por día',sub='Qué parte de las ingestas de cada día tenían esa emoción '+(l==='a'?'antes':'después')+'.';
+  const mom=l==='a'?'antes':'después',tit='Cómo llegas a comer',sub='En cuántas ingestas aparece cada emoción '+mom+'.';
   const seg='<div class="seg mini" role="group" aria-label="Momento"><button type="button" data-t2="a" aria-pressed="'+(l==='a')+'">Antes</button><button type="button" data-t2="d" aria-pressed="'+(l==='d')+'">Después</button></div>';
   if(!cols.length)return tarjeta(tit,sub,vacioP('Aún no hay emociones anotadas '+(l==='a'?'antes':'después')+'.'),'',seg);
   const porDia=[0,1,2,3,4,5,6].map(d=>xs.filter(x=>dowI(x.fecha)===d));
@@ -1792,7 +1813,7 @@ function t2(P){
   const frase=best?'<div class="pdest"><span class="pk">'+esc(DIAS_L[best.d].toUpperCase()+' · '+best.e.toUpperCase())+'</span><p><b>'+best.n+' de '+best.g+'</b> ingestas ('+pctTxt(best.p)+'). El resto de días, '+pctTxt(best.mo)+' de media.</p>'
     +verBtn({dias:[best.d],[k]:[best.e]},'El '+pctTxt(best.p)+' de las ingestas de los '+DIAS_PL[best.d],'Ver '+(best.n===1?'la':'las')+' '+best.n,'btn sec small','Ver '+best.n+' ingestas')+'</div>':'';
   const leg='<div class="legend"><span class="lt">'+['heat-0','heat-1','heat-2','heat-3','heat-4'].map(c=>'<i style="background:var(--'+c+')"></i>').join('')+'</span><span>0 % → 40 %+</span><span class="lr">n = ingestas del día</span></div>';
-  return tarjeta(tit,sub,g+frase+leg,'','<div class="t2seg">'+seg+'</div>');
+  return tarjeta(tit,sub,reparto(P,l)+'<h4 class="rept">Por día de la semana</h4><p class="psub">Qué parte de las ingestas de cada día llevaba esa emoción '+mom+'.</p>'+g+frase+leg,'','<div class="t2seg">'+seg+'</div>');
 }
 /* T3 · Q2 */
 function t3(P){
@@ -2200,12 +2221,36 @@ function catalogoAli(){
   }
   return [...m.values()].sort((a,b)=>b.usos-a.usos||(a.fecha<b.fecha?1:a.fecha>b.fecha?-1:0));
 }
+/* v0.22 (D29): los platos ya apuntados, enteros: los registros con dos alimentos o más. El mismo plato en
+   otro orden cuenta como uno. Primero los más repetidos y, a igualdad, el más reciente. */
+const PLATOS_MAX=3;
+function platosAli(){
+  if(!data)return [];
+  const m=new Map();
+  for(const x of Object.values(data.ingestas)){
+    if(x.ejemplo)continue;
+    const t=trozosAli(x.alimentos).filter(n=>normTxt(n)),ks=t.map(normTxt);
+    if(new Set(ks).size<2)continue;
+    const k=JSON.stringify([...new Set(ks)].sort()),c=m.get(k);
+    if(!c)m.set(k,{t,ks,usos:1,fecha:x.fecha});
+    else{c.usos++;if(x.fecha>c.fecha)Object.assign(c,{t,ks,fecha:x.fecha});}
+  }
+  return [...m.values()].sort((a,b)=>b.usos-a.usos||(a.fecha<b.fecha?1:a.fecha>b.fecha?-1:0));
+}
+/* Lo que se sugiere al escribir: primero platos que llevan lo ya escrito y algo que casa con el trozo
+   de ahora; después, alimentos sueltos. Un plato trae «valor»: el campo entero, con lo escrito delante. */
 function sugerenciasAli(){
-  const inp=$('f-alimentos');if(!inp||!draft)return null;
-  const v=inp.value,i=Math.max(v.lastIndexOf(','),v.lastIndexOf(';'));
+  const inp=$('f-alimentos');
+  return inp&&draft?sugerenciasDe(inp.value):null;
+}
+function sugerenciasDe(v){
+  const i=Math.max(v.lastIndexOf(','),v.lastIndexOf(';'));
   const q=normTxt(v.slice(i+1));if(!q)return null;
   const ya=new Set(trozosAli(v.slice(0,i+1)).map(normTxt));
-  return catalogoAli().filter(c=>c.clave!==q&&!ya.has(c.clave)&&(c.clave.startsWith(q)||c.clave.includes(' '+q))).slice(0,ALI_MAX);
+  const casa=k=>k.startsWith(q)||k.includes(' '+q),puesto=trozosAli(v.slice(0,i+1));
+  const platos=platosAli().filter(p=>[...ya].every(k=>p.ks.includes(k))&&p.ks.some(k=>!ya.has(k)&&casa(k))&&p.ks.some(k=>!ya.has(k)&&k!==q)).slice(0,PLATOS_MAX)
+    .map(p=>{const valor=puesto.concat(p.t.filter(n=>!ya.has(normTxt(n)))).join(', ');return {nombre:valor,valor};}).filter(p=>p.valor.length<=TXT_MAX);
+  return platos.concat(catalogoAli().filter(c=>c.clave!==q&&!ya.has(c.clave)&&casa(c.clave))).slice(0,ALI_MAX);
 }
 function ocultarSugAli(){
   const box=$('aliSug'),inp=$('f-alimentos');if(!box)return;
@@ -2217,16 +2262,17 @@ function pintarSugAli(){
   if(!box)return;
   if(!it||!it.length){ocultarSugAli();return;}
   aliIx=Math.min(aliIx,it.length-1);
-  box.innerHTML=it.map((c,i)=>'<button type="button" role="option" id="ali-'+i+'" aria-selected="'+(i===aliIx)+'" class="'+(i===aliIx?'hl':'')+'" data-aliadd="'+i+'"><span>'+esc(c.nombre)+'</span></button>').join('');
+  box.innerHTML=it.map((c,i)=>'<button type="button" role="option" id="ali-'+i+'" aria-selected="'+(i===aliIx)+'" class="'+(c.valor?'pl':'')+(i===aliIx?' hl':'')+'" data-aliadd="'+i+'"><span>'+esc(c.nombre)+'</span>'+(c.valor?'<small>plato</small>':'')+'</button>').join('');
   box.hidden=false;inp.setAttribute('aria-expanded','true');
   if(aliIx>=0)inp.setAttribute('aria-activedescendant','ali-'+aliIx);else inp.removeAttribute('aria-activedescendant');
 }
-/* Cambia el trozo que se está escribiendo por la sugerencia; lo de antes de la coma se queda. */
+/* Cambia el trozo que se está escribiendo por la sugerencia; lo de antes de la coma se queda. Un plato
+   rellena el campo entero. */
 function ponerAli(i){
   const it=sugerenciasAli(),inp=$('f-alimentos');if(!it||!it[i])return;
   const v=inp.value,j=Math.max(v.lastIndexOf(','),v.lastIndexOf(';'));
   const antes=j<0?'':v.slice(0,j+1)+' ';
-  inp.value=antes+it[i].nombre;pintarTrozos();
+  inp.value=it[i].valor||antes+it[i].nombre;pintarTrozos();
   ocultarSugAli();inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);resumenForm();
 }
 function guessTipo(d){const h=d.getHours()+d.getMinutes()/60;return h<10.5?'desayuno':h<12.5?'media_manana':h<16?'comida':h<19.5?'merienda':'cena';}

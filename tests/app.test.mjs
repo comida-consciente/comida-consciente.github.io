@@ -224,3 +224,52 @@ test('Alimentos: separa por comas, no por «y», y lo que se pinta va escapado',
   assert.equal(app.trozosHtml(''), '');
   assert.equal(app.trozosHtml('<img src=x>, pan'), '<span>&lt;img src=x&gt;</span><span>pan</span>');
 });
+
+// ---- v0.22 (D29): recordar el plato entero ----
+const conPlatos = (...alimentos) => {
+  const { app } = cargarApp();
+  const d = vacios();
+  alimentos.forEach((a, i) => { d.ingestas['p' + i] = app.sanearIngesta(ingesta('p' + i, { alimentos: a, fecha: '2026-11-' + String(10 + i) })); });
+  app.data = d;
+  return app;
+};
+const nombres = l => [...(l || [])].map(c => c.nombre);
+
+test('Platos: escribir un alimento propone enteros los platos que lo llevan, los más repetidos primero', () => {
+  const app = conPlatos('Pasta, atún, queso', 'queso, pasta, atún', 'Pasta, tomate', 'Lentejas', 'pan con queso, café');
+  assert.deepEqual(nombres(app.sugerenciasDe('pasta')), ['queso, pasta, atún', 'Pasta, tomate']);
+  assert.deepEqual(nombres(app.sugerenciasDe('PASTA, tom')), ['PASTA, tomate', 'tomate']);
+  assert.deepEqual(nombres(app.sugerenciasDe('pasta, tomate')), []);
+  assert.deepEqual(nombres(app.sugerenciasDe('lente')), ['Lentejas']);
+  assert.equal(app.sugerenciasDe('pasta, '), null);
+});
+
+test('Platos: los datos de ejemplo no cuentan y nunca salen más de 3 platos ni 5 sugerencias', () => {
+  const app = conPlatos('pan, a', 'pan, b', 'pan, c', 'pan, d', 'pan duro', 'pan blanco', 'pan negro');
+  const s = [...app.sugerenciasDe('pan')];
+  assert.equal(s.length, 5);
+  assert.equal(s.filter(c => c.valor).length, 3);
+  for (const x of Object.values(app.data.ingestas)) x.ejemplo = true;
+  assert.equal(app.platosAli().length, 0);
+});
+
+// ---- v0.22 (D30): reparto de emociones ----
+test('Reparto: 5 emociones y «Otras», contando ingestas, sin porcentajes', () => {
+  const { app } = cargarApp();
+  const E = ['Felicidad', 'Calma', 'Paz', 'Rabia', 'Culpa', 'Tristeza', 'Ansiedad'];
+  const P = E.slice(0, 5).map((e, i) => app.sanearIngesta(ingesta('r' + i, { emoAntes: [e] })));
+  P.push(...P.slice(0, 5).map(x => ({ ...x })), app.sanearIngesta(ingesta('o', { emoAntes: ['Tristeza', 'Ansiedad'] })), app.sanearIngesta(ingesta('n', { emoAntes: ['Ninguna'] })));
+  const h = app.reparto(P, 'a');
+  assert.match(h, /Otras<b>1<\/b>/);
+  assert.match(h, /Felicidad<b>2<\/b>/);
+  assert.match(h, /En 1 marcaste «Ninguna»/);
+  assert.ok(!h.includes('%'));
+});
+
+test('Bienvenida: con los datos de ejemplo se dice qué es la app; sin ellos, no', () => {
+  const { app } = cargarApp();
+  app.data = { ...vacios(), ejemplos: true };
+  assert.match(app.bannerHtml(), /Apunta lo que comes y cómo te sientes/);
+  app.data = vacios();
+  assert.ok(!app.bannerHtml().includes('Apunta lo que comes'));
+});
